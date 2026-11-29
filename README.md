@@ -4,6 +4,7 @@ A menu-driven Python program that tracks devices in a campus building
 
 ## Features
 - Add, list, update and remove devices
+- Enter and display a MAC address when adding a device
 - Highlights devices needing attention (hot sensor, offline/full computer, low-toner/no-paper printer)
 - Data saved to `devices.json`
 - Input validation on all prompts

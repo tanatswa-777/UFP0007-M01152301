@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from devices import Computer, Printer, Sensor
 
@@ -17,3 +18,24 @@ class TestDeviceAttention(unittest.TestCase):
         self.assertEqual(printer.status(), "Toner 8%")
 
     # TODO: add normal cases and test all details
+
+
+class TestDeviceMacAddress(unittest.TestCase):
+    def test_mac_address_is_stored_and_shown_for_each_device_type(self):
+        devices = [
+            (Sensor("Sensor", "Block A", 20, "00:11:22:33:44:55"), "00:11:22:33:44:55"),
+            (Computer("Computer", "Lab 2", True, "00:11:22:33:44:66"), "00:11:22:33:44:66"),
+            (Printer("Printer", "Library", 70, "00:11:22:33:44:77"), "00:11:22:33:44:77"),
+        ]
+
+        for device, mac_address in devices:
+            with self.subTest(device=device.name):
+                self.assertEqual(device.mac_address, mac_address)
+                with patch.object(device, "status", return_value="OK"):
+                    self.assertIn(f"MAC: {mac_address}", str(device))
+
+    def test_mac_address_is_optional_for_existing_devices(self):
+        computer = Computer("Lab PC", "Lab 2", True)
+
+        self.assertIsNone(computer.mac_address)
+        self.assertEqual(str(computer), "Lab PC (Lab 2) - Online")

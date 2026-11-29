@@ -1,9 +1,10 @@
 class Device:
     """Parent class for all devices."""
 
-    def __init__(self, name, location):
+    def __init__(self, name, location, mac_address=None):
         self.name = name
         self.location = location
+        self.mac_address = mac_address
 
     def needs_attention(self):
         return False
@@ -15,12 +16,15 @@ class Device:
         return f"{self.name} is located in {self.location}"
 
     def __str__(self):
-        return f"{self.name} ({self.location}) - {self.status()}"
+        device = f"{self.name} ({self.location}) - {self.status()}"
+        if self.mac_address:
+            return f"{device} - MAC: {self.mac_address}"
+        return device
 
 
 class Sensor(Device):
-    def __init__(self, name, location, temperature):
-        super().__init__(name, location)
+    def __init__(self, name, location, temperature, mac_address=None):
+        super().__init__(name, location, mac_address)
         self.temperature = temperature
 
     def needs_attention(self):
@@ -36,8 +40,8 @@ class Sensor(Device):
 
 
 class Computer(Device):
-    def __init__(self, name, location, online):
-        super().__init__(name, location)
+    def __init__(self, name, location, online, mac_address=None):
+        super().__init__(name, location, mac_address)
         self.online = online
 
     def needs_attention(self):
@@ -48,8 +52,8 @@ class Computer(Device):
 
 
 class Printer(Device):
-    def __init__(self, name, location, toner):
-        super().__init__(name, location)
+    def __init__(self, name, location, toner, mac_address=None):
+        super().__init__(name, location, mac_address)
         self.toner = toner
 
     def needs_attention(self):

@@ -39,13 +39,14 @@ def add_device():
         return
     name = input("Name: ")
     location = input("Location: ")
+    mac_address = input("MAC address: ")
     if kind == "1":
-        devices.append(Sensor(name, location, get_number("Temperature (C): ")))
+        devices.append(Sensor(name, location, get_number("Temperature (C): "), mac_address))
     elif kind == "2":
         online = input("Online? (y/n): ").lower() == "y"
-        devices.append(Computer(name, location, online))
+        devices.append(Computer(name, location, online, mac_address))
     else:
-        devices.append(Printer(name, location, get_number("Toner (%): ")))
+        devices.append(Printer(name, location, get_number("Toner (%): "), mac_address))
     print("Device added.")
 
 
