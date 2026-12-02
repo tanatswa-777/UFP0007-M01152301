@@ -16,7 +16,7 @@ class DeviceMonitor:
 
     def needing_attention(self):
         # TODO: complete filtering
-        return [device for device in self.devices if device.needs_attentin()]
+        return [device for device in self.devices if device.needs_attention()]
 
     def summary(self):
         # Deliberately incomplete.
