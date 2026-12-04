@@ -1,0 +1,30 @@
+[
+  {
+    "type": "Sensor",
+    "name": "Server Room Sensor",
+    "location": "Block A",
+    "mac_address": null,
+    "temperature": 34
+  },
+  {
+    "type": "Computer",
+    "name": "Lab PC 01",
+    "location": "Lab 2",
+    "mac_address": null,
+    "online": false
+  },
+  {
+    "type": "Printer",
+    "name": "Library Printer",
+    "location": "Library",
+    "mac_address": null,
+    "toner": 8
+  },
+  {
+    "type": "Printer",
+    "name": "Office Printer",
+    "location": "Admin",
+    "mac_address": null,
+    "toner": 70
+  }
+]

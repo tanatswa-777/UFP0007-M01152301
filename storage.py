@@ -2,9 +2,9 @@ import json
 
 from devices import Computer, Printer, Sensor
 
-
 def save_devices(devices, path="devices.json"):
     data = []
+    fields = {Sensor: "temperature", Computer: "online", Printer: "toner"}
     for device in devices:
         record = {
             "type": type(device).__name__,
@@ -12,16 +12,12 @@ def save_devices(devices, path="devices.json"):
             "location": device.location,
             "mac_address": device.mac_address,
         }
-        if isinstance(device, Sensor):
-            record["temperature"] = device.temperature
-        elif isinstance(device, Computer):
-            record["online"] = device.online
-        elif isinstance(device, Printer):
-            record["toner"] = device.toner
+        field = fields.get(type(device))
+        if field:
+            record[field] = getattr(device, field)
         data.append(record)
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
-
 
 def load_devices(path="devices.json"):
     try:
@@ -29,21 +25,11 @@ def load_devices(path="devices.json"):
             data = json.load(file)
     except FileNotFoundError:
         return []
-
-    devices = []
-    for record in data:
-        device_type = record.get("type")
-        name = record["name"]
-        location = record["location"]
-        mac_address = record.get("mac_address")
-
-        if device_type == "Sensor":
-            device = Sensor(name, location, record["temperature"], mac_address)
-        elif device_type == "Computer":
-            device = Computer(name, location, record["online"], mac_address)
-        elif device_type == "Printer":
-            device = Printer(name, location, record["toner"], mac_address)
-        else:
-            continue
-        devices.append(device)
-    return devices
+    types = {"Sensor": (Sensor, "temperature"), "Computer": (Computer, "online"), "Printer": (Printer, "toner")}
+    result = []
+    for r in data:
+        item = types.get(r.get("type"))
+        if item:
+            cls, field = item
+            result.append(cls(r["name"], r["location"], r[field], r.get("mac_address")))
+    return result
