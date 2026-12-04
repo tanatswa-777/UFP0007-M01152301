@@ -1,13 +1,17 @@
 import unittest
+import os
+import tempfile
 from unittest.mock import patch
 
 from devices import Computer, Printer, Sensor
+from monitor import DeviceMonitor
+from storage import load_devices, save_devices
 
 
 class TestDeviceAttention(unittest.TestCase):
     def test_hot_sensor(self):
         sensor = Sensor("Server Room", "Block A", 34)
-        self.assertFalse(sensor.needs_attention())
+        self.assertTrue(sensor.needs_attention())
 
     def test_offline_computer(self):
         computer = Computer("Lab PC", "Lab 2", False)
@@ -15,7 +19,7 @@ class TestDeviceAttention(unittest.TestCase):
 
     def test_low_toner_printer(self):
         printer = Printer("Library Printer", "Library", 8)
-        self.assertEqual(printer.status(), "Toner 8%")
+        self.assertEqual(printer.status(), "LOW TONER: 8%")
 
     # TODO: add normal cases and test all details
 
@@ -39,3 +43,36 @@ class TestDeviceMacAddress(unittest.TestCase):
 
         self.assertIsNone(computer.mac_address)
         self.assertEqual(str(computer), "Lab PC (Lab 2) - Online")
+
+
+class TestMonitor(unittest.TestCase):
+    def test_add_remove_and_summary(self):
+        monitor = DeviceMonitor()
+        sensor = Sensor("Sensor", "Block A", 35)
+        computer = Computer("Computer", "Lab", True)
+        monitor.add(sensor)
+        monitor.add(computer)
+
+        self.assertEqual(monitor.needing_attention(), [sensor])
+        self.assertEqual(monitor.summary(), {"total": 2, "need_attention": 1})
+        self.assertIs(monitor.remove(0), sensor)
+        self.assertEqual(monitor.devices, [computer])
+
+
+class TestStorage(unittest.TestCase):
+    def test_save_and_load_preserve_device_types_and_fields(self):
+        devices = [
+            Sensor("Sensor", "Block A", 34, "00:11:22:33:44:55"),
+            Computer("Computer", "Lab", False, "00:11:22:33:44:66"),
+            Printer("Printer", "Library", 8, "00:11:22:33:44:77"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "devices.json")
+            save_devices(devices, path)
+            loaded = load_devices(path)
+
+            self.assertEqual([type(device) for device in loaded], [Sensor, Computer, Printer])
+            self.assertEqual(loaded[0].temperature, 34)
+            self.assertFalse(loaded[1].online)
+            self.assertEqual(loaded[2].toner, 8)
+            self.assertEqual(loaded[0].mac_address, "00:11:22:33:44:55")
