@@ -47,9 +47,17 @@ def remove_device():
     else:
         print("Invalid number.")
 def show_summary():
-    total = len(devices)
-    bad = len([d for d in devices if d.needs_attention()])
-    print(f"Total devices: {total} | Need attention: {bad}")
+    summary = monitor.summary()
+    print("\n--- Device Health Dashboard ---")
+    print(f"Overall health: {summary['health']}%")
+    print(f"Devices: {summary['total']} | Need attention: {summary['need_attention']}")
+    print(f"Types: {summary['sensors']} sensors | {summary['computers']} computers | {summary['printers']} printers")
+    if summary["computers"]:
+        print(f"Computers: {summary['online']} online | {summary['offline']} offline")
+    if summary["average_temperature"] is not None:
+        print(f"Average sensor temperature: {summary['average_temperature']}C")
+    if summary["average_toner"] is not None:
+        print(f"Average printer toner: {summary['average_toner']}%")
 def main():
     while True:
         print("\n--- Campus Device Monitor ---\n1. List all devices\n2. Show devices needing attention\n3. Add a device\n4. Remove a device\n5. Show summary\n6. Exit")

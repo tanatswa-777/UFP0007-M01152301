@@ -7,6 +7,7 @@ A menu-driven Python program that tracks devices in a campus building
 - Enter and display a MAC address when adding a device
 - Highlights devices needing attention (hot sensor, offline/full computer, low-toner/no-paper printer)
 - Data saved to `devices.json`
+- CLI health dashboard with overall health, device type counts, and average readings
 - Input validation on all prompts
 
 
