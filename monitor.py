@@ -20,6 +20,7 @@ class DeviceMonitor:
         sensors = [d for d in self.devices if isinstance(d, Sensor)]
         computers = [d for d in self.devices if isinstance(d, Computer)]
         printers = [d for d in self.devices if isinstance(d, Printer)]
+        average = lambda items, field: round(sum(getattr(d, field) for d in items) / len(items), 1) if items else None
         return {
             "total": total,
             "need_attention": attention,
@@ -29,6 +30,6 @@ class DeviceMonitor:
             "printers": len(printers),
             "online": sum(d.online for d in computers),
             "offline": sum(not d.online for d in computers),
-            "average_temperature": round(sum(d.temperature for d in sensors) / len(sensors), 1) if sensors else None,
-            "average_toner": round(sum(d.toner for d in printers) / len(printers), 1) if printers else None,
+            "average_temperature": average(sensors, "temperature"),
+            "average_toner": average(printers, "toner"),
         }
